@@ -1,11 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { ChatInput, MessageList } from '@/components/chat';
-import { ContactButton } from '@/components/widgets';
 import { AgentProfileVelvetSpa } from '../widgets/AgentProfileVelvetSpa';
 import { ChatHeaderVelvetSpa } from '../widgets/ChatHeaderVelvetSpa';
-import { useLanguage } from '@/context/LanguageContext';
 import { Message } from '@/types/chat';
 import { GoogleSheetsPanel } from '../components/GoogleSheetsPanel';
 import velvetSpaIcon from '../assets/logos/carable-icon.png';
@@ -19,8 +16,6 @@ interface DesktopLayoutVelvetSpaProps {
 }
 
 export function DesktopLayoutVelvetSpa({ messages, isTyping, onSendMessage, onQuickMessage }: DesktopLayoutVelvetSpaProps) {
-  const { t } = useLanguage();
-
   return (
     <div className="hidden lg:block relative z-10 flex-1 min-h-0 p-4 h-full">
       <div className="flex gap-6 h-full">
@@ -31,18 +26,13 @@ export function DesktopLayoutVelvetSpa({ messages, isTyping, onSendMessage, onQu
           paddingBottom: 'clamp(0.75rem, 1.5vh, 1rem)',
           paddingTop: 0
         }}>
-          <Link href="/" className="block cursor-pointer hover:opacity-90 transition-opacity shrink-0 w-full">
+          <div className="shrink-0 w-full">
             <AgentProfileVelvetSpa />
-          </Link>
+          </div>
           <div className="w-full flex-1 min-h-0" style={{
             marginTop: 'clamp(0.5rem, 1vh, 1rem)'
           }}>
             <GoogleSheetsPanel />
-          </div>
-          <div className="shrink-0" style={{
-            marginTop: 'clamp(0.5rem, 1vh, 1.5rem)'
-          }}>
-            <ContactButton />
           </div>
         </div>
 

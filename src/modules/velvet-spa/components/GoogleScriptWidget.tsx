@@ -93,7 +93,7 @@ export function GoogleScriptWidget({
 
   const handleError = () => {
     setIsLoading(false);
-    setError('Не удалось загрузить виджет');
+    setError('Failed to load widget');
   };
 
   if (!isMounted) {
@@ -153,7 +153,7 @@ export function GoogleScriptWidget({
       <div className="flex-1 relative bg-white w-full overflow-auto touch-pan-y">
         {isLoading && (
           <div className="absolute inset-0 flex items-center justify-center bg-gray-50 z-10">
-            <div className="text-sm text-gray-500">Загрузка...</div>
+            <div className="text-sm text-gray-500">Loading…</div>
           </div>
         )}
         {error && (

@@ -5,7 +5,7 @@ import { motion, AnimatePresence, PanInfo } from 'framer-motion';
 import { ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Database } from 'lucide-react';
 import { GoogleSheetEmbed } from './GoogleSheetEmbed';
 import { GoogleScriptWidget } from './GoogleScriptWidget';
-import { getVelvetSpaSheetWidgets } from '../getSheetWidgets';
+import { getVelvetSpaResolvedSheetId, getVelvetSpaSheetWidgets } from '../getSheetWidgets';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/context/LanguageContext';
 
@@ -15,7 +15,7 @@ export function MobileWidgetCarouselVelvetSpa() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isGlowing, setIsGlowing] = useState(false);
 
-  const defaultSheetId = process.env.NEXT_PUBLIC_VELVET_SPA_SHEET_ID?.trim() || '';
+  const defaultSheetId = getVelvetSpaResolvedSheetId();
   const widgets = getVelvetSpaSheetWidgets();
 
   // Слушаем событие для открытия шторки из тура

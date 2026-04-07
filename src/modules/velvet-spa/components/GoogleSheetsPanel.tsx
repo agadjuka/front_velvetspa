@@ -2,10 +2,10 @@
 
 import { GoogleSheetEmbed } from './GoogleSheetEmbed';
 import { GoogleScriptWidget } from './GoogleScriptWidget';
-import { getVelvetSpaSheetWidgets } from '../getSheetWidgets';
+import { getVelvetSpaResolvedSheetId, getVelvetSpaSheetWidgets } from '../getSheetWidgets';
 
 export function GoogleSheetsPanel() {
-  const defaultSheetId = process.env.NEXT_PUBLIC_VELVET_SPA_SHEET_ID?.trim() || '';
+  const defaultSheetId = getVelvetSpaResolvedSheetId();
   const widgets = getVelvetSpaSheetWidgets();
 
   const getEditUrl = (gid: string, widgetSheetId?: string) => {

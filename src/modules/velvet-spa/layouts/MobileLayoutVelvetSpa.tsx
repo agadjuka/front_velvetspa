@@ -1,8 +1,7 @@
 'use client';
 
 import { ChatInput, MessageList } from '@/components/chat';
-import { MobileContactButton } from '@/components/widgets';
-import { ChatHeaderVelvetSpa } from '../widgets/ChatHeaderVelvetSpa';
+import { VelvetSpaTextLogoLink } from '../widgets/AgentProfileVelvetSpa';
 import { MobileWidgetCarouselVelvetSpa } from '../components/MobileWidgetCarouselVelvetSpa';
 import { Message } from '@/types/chat';
 import velvetSpaIcon from '../assets/logos/carable-icon.png';
@@ -19,11 +18,11 @@ export function MobileLayoutVelvetSpa({ messages, isTyping, onSendMessage, onQui
   return (
     <div className="lg:hidden flex flex-col flex-1 h-full overflow-hidden relative">
       {/* 1. HEADER (Фиксированная высота, не сжимается) */}
-      <header 
-        className="flex-none h-16 z-50 bg-black/40 backdrop-blur-xl border-b border-white/5"
+      <header
+        className="flex-none h-16 z-50 bg-black/40 backdrop-blur-xl border-b border-white/5 flex items-center px-4"
         style={{ paddingTop: 'env(safe-area-inset-top)' }}
       >
-        <ChatHeaderVelvetSpa />
+        <VelvetSpaTextLogoLink compact />
       </header>
 
       {/* 2. MOBILE WIDGET CAROUSEL (Карусель виджетов) */}
@@ -50,9 +49,6 @@ export function MobileLayoutVelvetSpa({ messages, isTyping, onSendMessage, onQui
           />
         </div>
       </footer>
-
-      {/* Кнопка контактов */}
-      <MobileContactButton />
     </div>
   );
 }

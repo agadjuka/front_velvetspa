@@ -16,6 +16,7 @@ export const velvetSpaConfig = {
 
   env: {
     apiUrl: 'NEXT_PUBLIC_API_URL',
+    /** Опционально переопределяют значения из getSheetWidgets (HARDCODED) */
     sheetId: 'NEXT_PUBLIC_VELVET_SPA_SHEET_ID',
     scriptUrl: 'NEXT_PUBLIC_VELVET_SPA_SCRIPT_URL',
     bookingsGid: 'NEXT_PUBLIC_VELVET_SPA_BOOKINGS_GID',
