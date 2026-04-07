@@ -1,0 +1,84 @@
+Отчёт о работе над репозиторием VelvetSpa (Velvet SPA как единственный сайт)
+
+Контекст: проект Next.js (App Router). Цель — рабочий Node/npm, одна страница Velvet SPA на корне /, англоязычный UI, без лишних маршрутов и модулей Ketly/Vyon/Car rental.
+
+================================================================================
+1. ОКРУЖЕНИЕ И ЗАПУСК
+================================================================================
+- Установка зависимостей: npm install в корне репозитория.
+- Скрипты package.json: npm run dev (next dev --webpack), npm run build, npm run start, npm run lint.
+- Обязательная переменная для чата и производных URL: NEXT_PUBLIC_API_URL (обычно заканчивается на /chat).
+- Ранее были отдельные NEXT_PUBLIC_VELVET_SPA_API_URL_RU/EN — заменено на один NEXT_PUBLIC_API_URL для всего Velvet.
+
+================================================================================
+2. СТРУКТУРА САЙТА: ТОЛЬКО VELVET SPA
+================================================================================
+- Главная страница: src/app/page.tsx реэкспортирует default из src/modules/velvet-spa/page.tsx (маршрут /).
+- Удалены маршруты и связанный код:
+  - src/app/vyon, src/app/use-cases, src/app/chat, src/app/agents (включая velvet-spa и car-rental подпути).
+  - Модуль src/modules/car-rental целиком.
+  - Pages Router: src/pages (API vyon и т.д.).
+  - Компоненты: src/components/home, src/components/vyon, src/components/layout (чат Ketly), src/components/tour/MainTourManager.
+  - Лишние widgets: AgentProfile, ChatHeader Ketly, QuickActions, Examples; из chat экспорта убраны MobileQuickActions, MobileWidgetCarousel (car-rental).
+  - Контексты/провайдеры с главной: PartnershipModalContext, FeedbackSuccessContext, FeedbackSuccessToast, FeedbackQueueRetrier — убраны из src/app/layout.tsx (на Velvet не использовались).
+  - Файлы: tourContent.ts, vyon-сервисы, useCases content, capabilities.ts и др. по мере обрыва импортов.
+- Остаётся в app: /, /api/feedback, manifest, robots, sitemap.
+- sitemap.ts — только URL главной.
+- metadata и manifest в layout/manifest переименованы под Velvet SPA (англ. описания в финале).
+
+================================================================================
+3. API И URL
+================================================================================
+- Чат: useChat / chatService используют NEXT_PUBLIC_API_URL (и опционально переданный apiUrl).
+- Health при открытии /: в LanguageContext useEffect при pathname === '/' вызывается GET на URL из getVelvetSpaHealthUrls() — это производная от NEXT_PUBLIC_API_URL: суффикс /chat заменяется на /health (см. src/lib/apiUrl.ts, функция chatUrlToHealthUrl).
+- Прокси обратной связи: src/app/api/feedback/route.ts строит backend URL из NEXT_PUBLIC_API_URL (замена /chat на /feedback).
+
+================================================================================
+4. GOOGLE SHEETS / APPS SCRIPT ВИДЖЕТЫ
+================================================================================
+- Логика в src/modules/velvet-spa/getSheetWidgets.ts: массив виджетов (script Availability + sheet Bookings).
+- Значения по умолчанию захардкожены в объекте HARDCODED (sheetId, bookingsGid, scriptUrl) — как в старом .env демо.
+- Переменные NEXT_PUBLIC_VELVET_SPA_SHEET_ID, NEXT_PUBLIC_VELVET_SPA_BOOKINGS_GID, NEXT_PUBLIC_VELVET_SPA_SCRIPT_URL при наличии переопределяют хардкод (не обязательны для работы демо).
+- GoogleSheetsPanel и MobileWidgetCarouselVelvetSpa берут defaultSheetId через getVelvetSpaResolvedSheetId().
+
+================================================================================
+5. ЯЗЫК ИНТЕРФЕЙСА
+================================================================================
+- Сайт зафиксирован на английском: GlobalContext и LanguageContext выставляют language=en и localStorage language=en.
+- Словарь ru/en в lib/dictionary.ts не удалялся; UI идёт через en.
+- Приветственное сообщение бота: velvetSpaConfig.initialMessages.en.
+- Тексты тура: velvetSpaConfig.tour — один объект (англ.), без ru/en веток.
+- В GoogleScriptWidget русские строки загрузки/ошибки заменены на английские (Loading…, Failed to load widget).
+
+================================================================================
+6. ИМЯ ФАЙЛА ЛОГОТИПА (ТЕХНИЧЕСКОЕ)
+================================================================================
+- Файл логотипа с кириллицей в имени (Текст.png) переименован в velvet-text-logo.png из-за ошибки ByteString в dev (не-ASCII в путях).
+- Импорты обновлены в AgentProfileVelvetSpa / ChatHeader (где актуально).
+
+================================================================================
+7. ТУР (DRIVER.JS)
+================================================================================
+- Удалён компонент TourExitButton (кнопки Home справа сверху).
+- Из TourManager убран третий шаг тура (Return to Ketly / привязка к кнопке выхода). Осталось 2 шага: приветствие и виджеты.
+- Удалён блок exit из velvetSpaConfig.tour.
+
+================================================================================
+8. БРЕНДИНГ И ВЁРСТКА ЭКРАНА
+================================================================================
+- AgentProfileVelvetSpa: убраны иконка /android-chrome-512x512, текст Ketly и подзаголовок agentSubtitle; осталась карточка с текстовым логотипом Velvet (velvet-text-logo.png), ссылка на /.
+- Экспорт VelvetSpaTextLogoLink для компактного логотипа в мобильном header.
+- ChatHeaderVelvetSpa: полоска под шапкой чата без логотипа (логотип только в левой колонке на десктопе и в верхнем header на мобиле).
+- DesktopLayout: убраны ContactButton и обёртка Link вокруг всего AgentProfile.
+- MobileLayout: убран MobileContactButton; в header — VelvetSpaTextLogoLink compact.
+- MessageList по-прежнему получает iconSrc из импорта carable-icon.png (velvetSpaIcon.src) в DesktopLayoutVelvetSpa и MobileLayoutVelvetSpa — маленький аватар у сообщений ассистента не отключался намеренно в коде.
+
+================================================================================
+9. ЧТО НЕ ДЕЛАТЬ ЗАНОВО БЕЗ НЕОБХОДИМОСТИ
+================================================================================
+- Не возвращать мультистраничный Ketly-сайт без явной задачи.
+- Не подключать обратно car-rental/vyon/chat/agents без задачи.
+- Хардкод виджетов в getSheetWidgets.ts — текущая база; переопределение только через env при необходимости.
+
+================================================================================
+Конец отчёта.
