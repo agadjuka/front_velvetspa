@@ -1,11 +1,13 @@
 /**
  * Health URL из базового URL чата (`NEXT_PUBLIC_API_URL`).
+ * Примеры: …/chat → …/health ; …/chat/ → …/health
  */
 function chatUrlToHealthUrl(chatUrl: string): string {
-  if (chatUrl.endsWith('/chat')) {
-    return chatUrl.replace('/chat', '/health');
+  const base = chatUrl.trim().replace(/\/+$/, '');
+  if (base.endsWith('/chat')) {
+    return `${base.slice(0, -'/chat'.length)}/health`;
   }
-  return `${chatUrl.replace(/\/$/, '')}/health`;
+  return `${base}/health`;
 }
 
 export function getVelvetSpaHealthUrl(): string | null {

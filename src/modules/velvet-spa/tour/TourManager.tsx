@@ -115,33 +115,6 @@ export function TourManager() {
             }
           },
         },
-        // Шаг 3: Кнопка выхода
-        {
-          element: () => {
-            // Кнопки теперь всегда на отдельном слое, просто ищем нужную
-            const mobileBtn = document.getElementById('tour-exit-button-mobile');
-            const desktopBtn = document.getElementById('tour-exit-button-desktop');
-            
-            // Проверяем ширину экрана для выбора правильной кнопки
-            if (window.innerWidth < 1024) {
-              if (mobileBtn) return mobileBtn;
-            } else {
-              if (desktopBtn) return desktopBtn;
-            }
-            
-            // Фолбэк: если не нашли по ширине, пробуем любую доступную
-            if (mobileBtn) return mobileBtn;
-            if (desktopBtn) return desktopBtn;
-            
-            throw new Error('Exit button not found');
-          },
-          popover: {
-            title: texts.exit.title,
-            description: texts.exit.description,
-            side: 'bottom',
-            align: 'end',
-          },
-        },
       ],
       onDestroyed: () => {
         saveTourSeen();

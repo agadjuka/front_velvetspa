@@ -52,11 +52,6 @@ export const velvetSpaConfig = {
       descriptionMobile:
         "The bot doesn't invent data. It reads the table and makes changes to it. Watch the records here during the dialogue. Tap the header above to collapse the table for convenience.",
     },
-    exit: {
-      title: 'Return to Ketly',
-      description:
-        'When you finish testing, click here to return to the main page and discuss implementing such an agent for your business.',
-    },
     buttons: {
       next: 'Next →',
       prev: '← Previous',

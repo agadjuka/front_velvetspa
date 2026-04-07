@@ -7,7 +7,7 @@ import { AmbientMeshGradients } from '@/components/ui/AmbientMeshGradients';
 import { StopDemoButton } from '@/components/ui/StopDemoButton';
 import { ManagerNotification } from '@/components/ui/ManagerNotification';
 import { useLanguage } from '@/context/LanguageContext';
-import { DesktopLayoutVelvetSpa, MobileLayoutVelvetSpa, TourManager, TourExitButton } from './index';
+import { DesktopLayoutVelvetSpa, MobileLayoutVelvetSpa, TourManager } from './index';
 import { velvetSpaConfig } from './config';
 
 function VelvetSpaContent() {
@@ -51,8 +51,6 @@ function VelvetSpaContent() {
         position="mobile"
         className="lg:hidden"
       />
-
-      <TourExitButton />
 
       <TourManager />
 
