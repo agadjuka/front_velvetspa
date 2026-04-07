@@ -5,27 +5,18 @@ import { motion, AnimatePresence, PanInfo } from 'framer-motion';
 import { ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Database } from 'lucide-react';
 import { GoogleSheetEmbed } from './GoogleSheetEmbed';
 import { GoogleScriptWidget } from './GoogleScriptWidget';
-import { velvetSpaConfig } from '../config';
+import { getVelvetSpaSheetWidgets } from '../getSheetWidgets';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/context/LanguageContext';
 
-interface MobileWidgetCarouselVelvetSpaProps {
-  sheetId: string;
-}
-
-export function MobileWidgetCarouselVelvetSpa({ sheetId }: MobileWidgetCarouselVelvetSpaProps) {
-  const { t, language } = useLanguage();
+export function MobileWidgetCarouselVelvetSpa() {
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isGlowing, setIsGlowing] = useState(false);
 
-  // Для английской версии используем хардкод, для русской - переданный sheetId
-  const defaultSheetId = language === 'en' 
-    ? '19foqfHL7k9znua1ll3PjYVlsiQ1xnMTdVo59MH2yUZI'
-    : sheetId;
-
-  // Получаем виджеты в зависимости от языка
-  const widgets = velvetSpaConfig.sheets.widgets[language] || velvetSpaConfig.sheets.widgets.ru;
+  const defaultSheetId = process.env.NEXT_PUBLIC_VELVET_SPA_SHEET_ID?.trim() || '';
+  const widgets = getVelvetSpaSheetWidgets();
 
   // Слушаем событие для открытия шторки из тура
   useEffect(() => {
@@ -110,6 +101,10 @@ export function MobileWidgetCarouselVelvetSpa({ sheetId }: MobileWidgetCarouselV
     return `https://docs.google.com/spreadsheets/d/${sheetIdToUse}/edit#gid=${gid}`;
   };
 
+  if (widgets.length === 0) {
+    return null;
+  }
+
   return (
     <div className="w-full md:hidden relative">
       {/* Обертка для тура - включает весь виджет (кнопку + открытое содержимое) */}
@@ -155,9 +150,8 @@ export function MobileWidgetCarouselVelvetSpa({ sheetId }: MobileWidgetCarouselV
                 
                 {/* Рендерим все виджеты сразу при открытии, они остаются в памяти */}
                 {widgets.map((widget, idx) => {
-                  const widgetKey = widget.type === 'script' 
-                    ? `script-${idx}` 
-                    : `sheet-${(widget as any).gid}`;
+                  const widgetKey =
+                    widget.type === 'script' ? `script-${idx}` : `sheet-${widget.gid}`;
 
                   // Определяем, является ли это первым виджетом типа script
                   const isFirstScriptWidget = widget.type === 'script' && 
@@ -177,7 +171,7 @@ export function MobileWidgetCarouselVelvetSpa({ sheetId }: MobileWidgetCarouselV
                       transition={{ duration: 0.3 }}
                       style={{
                         pointerEvents: idx === activeIndex ? 'auto' : 'none',
-                        visibility: idx === activeIndex ? 'visible' : 'hidden' as any
+                        visibility: (idx === activeIndex ? 'visible' : 'hidden') as 'visible' | 'hidden',
                       }}
                     >
                       {/* Зоны для свайпа по краям */}

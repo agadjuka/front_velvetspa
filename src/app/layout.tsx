@@ -4,10 +4,6 @@ import "./globals.css";
 import { GlobalProvider } from "@/context/GlobalContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { ManagerNotificationProvider } from "@/context/ManagerNotificationContext";
-import { PartnershipModalProvider } from "@/context/PartnershipModalContext";
-import { FeedbackSuccessProvider } from "@/context/FeedbackSuccessContext";
-import { FeedbackSuccessToast } from "@/components/ui/FeedbackSuccessToast";
-import { FeedbackQueueRetrier } from "@/components/providers/FeedbackQueueRetrier";
 import { ClarityScript } from "@/components/analytics/ClarityScript";
 
 const uncageFont = localFont({
@@ -18,27 +14,25 @@ const uncageFont = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.ketly.app"),
-  title:
-    "KETLY AI | Boutique AI Agency & Custom Infrastructure",
+  title: "Velvet SPA | AI receptionist",
   description:
-    "Ketly is a boutique AI laboratory engineering seamless digital infrastructure, custom AI receptionists, and automation for premium brands and e-commerce.",
+    "Intelligent spa assistant: booking, consultations, and live schedule management.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
     type: "website",
     url: "https://www.ketly.app/",
-    title:
-      "KETLY AI | Boutique AI Agency & Custom Infrastructure",
+    title: "Velvet SPA | AI receptionist",
     description:
-      "Ketly is a boutique AI laboratory engineering seamless digital infrastructure, custom AI receptionists, and automation for premium brands and e-commerce.",
-    siteName: "Ketly",
+      "Intelligent spa assistant: booking, consultations, and live schedule management.",
+    siteName: "Velvet SPA",
     images: [
       {
         url: "https://www.ketly.app/android-chrome-512x512.png",
         width: 512,
         height: 512,
-        alt: "Ketly logo",
+        alt: "Velvet SPA",
       },
     ],
   },
@@ -80,13 +74,7 @@ export default function RootLayout({
         <GlobalProvider>
           <LanguageProvider>
             <ManagerNotificationProvider>
-              <FeedbackSuccessProvider>
-                <PartnershipModalProvider>
-                  {children}
-                </PartnershipModalProvider>
-                <FeedbackSuccessToast />
-                <FeedbackQueueRetrier />
-              </FeedbackSuccessProvider>
+              {children}
             </ManagerNotificationProvider>
           </LanguageProvider>
         </GlobalProvider>
@@ -94,4 +82,3 @@ export default function RootLayout({
     </html>
   );
 }
-

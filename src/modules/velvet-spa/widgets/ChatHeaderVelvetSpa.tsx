@@ -1,8 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import textLogo from '../assets/logos/Текст.png';
-import { velvetSpaConfig } from '../config';
+import textLogo from '../assets/logos/velvet-text-logo.png';
 
 export function ChatHeaderVelvetSpa() {
 

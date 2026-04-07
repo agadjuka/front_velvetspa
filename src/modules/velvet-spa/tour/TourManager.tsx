@@ -3,12 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { driver } from 'driver.js';
 import 'driver.js/dist/driver.css';
-import { useLanguage } from '@/context/LanguageContext';
-import { TOUR_STEPS } from '@/lib/tourContent';
 import { velvetSpaConfig } from '../config';
 
 export function TourManager() {
-  const { language } = useLanguage();
   const driverRef = useRef<ReturnType<typeof driver> | null>(null);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -40,25 +37,7 @@ export function TourManager() {
     // Определяем тип устройства
     const isMobile = window.innerWidth < 768;
 
-    // Получаем тексты тура из конфига агента
-    const texts = velvetSpaConfig.tour[language];
-
-    // Определяем элемент виджетов в зависимости от размера экрана
-    // На мобилке используем функцию для динамического выбора элемента
-    const getWidgetsElement = () => {
-      if (isMobile) {
-        // Проверяем, открыт ли виджет (ищем открытое содержимое)
-        const openContent = document.querySelector('#tour-widgets-mobile-open');
-        if (openContent) {
-          // Если виджет открыт, возвращаем контейнер, который включает все
-          return '#tour-widgets-mobile';
-        }
-        return '#tour-widgets-mobile';
-      }
-      return '#tour-widgets-desktop';
-    };
-    
-    const widgetsElement = getWidgetsElement();
+    const texts = velvetSpaConfig.tour;
 
     // Функция для сохранения флага о просмотре тура
     const saveTourSeen = () => {
@@ -183,7 +162,7 @@ export function TourManager() {
         driverRef.current.destroy();
       }
     };
-  }, [language, isMobile]);
+  }, [isMobile]);
 
   return null;
 }

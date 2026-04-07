@@ -1,13 +1,12 @@
 import { MetadataRoute } from 'next';
 
-// 👇 ДОБАВЬ ВОТ ЭТУ СТРОЧКУ
 export const dynamic = 'force-static';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Ketly',
-    short_name: 'Ketly',
-    description: 'AI Администратор для вашего бизнеса',
+    name: 'Velvet SPA',
+    short_name: 'Velvet SPA',
+    description: 'AI receptionist for your spa',
     start_url: '/',
     display: 'standalone',
     background_color: '#000000',

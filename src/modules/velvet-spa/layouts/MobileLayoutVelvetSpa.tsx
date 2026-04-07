@@ -16,9 +16,6 @@ interface MobileLayoutVelvetSpaProps {
 }
 
 export function MobileLayoutVelvetSpa({ messages, isTyping, onSendMessage, onQuickMessage }: MobileLayoutVelvetSpaProps) {
-  // Прямой доступ к переменной окружения
-  const sheetId = process.env.NEXT_PUBLIC_VELVET_SPA_SHEET_ID || '';
-
   return (
     <div className="lg:hidden flex flex-col flex-1 h-full overflow-hidden relative">
       {/* 1. HEADER (Фиксированная высота, не сжимается) */}
@@ -30,7 +27,7 @@ export function MobileLayoutVelvetSpa({ messages, isTyping, onSendMessage, onQui
       </header>
 
       {/* 2. MOBILE WIDGET CAROUSEL (Карусель виджетов) */}
-      <MobileWidgetCarouselVelvetSpa sheetId={sheetId} />
+      <MobileWidgetCarouselVelvetSpa />
 
       {/* 3. CHAT (Занимает все место, скроллится) */}
       <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y scrollable-content relative pb-32">

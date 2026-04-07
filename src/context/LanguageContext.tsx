@@ -5,14 +5,13 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useRef,
   useMemo,
   useState,
   type ReactNode,
 } from 'react';
 import { usePathname } from 'next/navigation';
 import { dictionaries, type Dictionary, type Language } from '@/lib/dictionary';
-import { getHealthUrl, getCarRentalHealthUrl, getVelvetSpaHealthUrls } from '@/lib/apiUrl';
+import { getVelvetSpaHealthUrls } from '@/lib/apiUrl';
 import { useGlobal } from './GlobalContext';
 
 interface LanguageContextValue {
@@ -30,45 +29,32 @@ const LanguageContext = createContext<LanguageContextValue | undefined>(undefine
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { language: globalLanguage, setLanguage: setGlobalLanguage } = useGlobal();
-  const [language, setLanguageState] = useState<Language>('ru');
+  const [language, setLanguageState] = useState<Language>('en');
   const [isLanguageReady, setIsLanguageReady] = useState(false);
   const [isLanguageConfirmed, setIsLanguageConfirmed] = useState(false);
   const [isWelcomeInfoShown, setIsWelcomeInfoShown] = useState(false);
-  const chatInitDone = useRef(false);
 
-  // Синхронизируем локальное состояние с GlobalContext
   useEffect(() => {
     if (globalLanguage !== language) {
       setLanguageState(globalLanguage);
     }
   }, [globalLanguage, language]);
 
-  // Вне страницы чата: не показываем выбор языка, используем язык из GlobalContext
   useEffect(() => {
-    if (pathname === '/chat') return;
-
-    const saved = typeof window !== 'undefined' ? window.localStorage.getItem('language') : null;
-    const lang = saved === 'ru' || saved === 'en' ? saved : globalLanguage;
+    const lang: Language = 'en';
     setLanguageState(lang);
-    if (saved === 'ru' || saved === 'en') {
-      setGlobalLanguage(saved);
-      setIsLanguageConfirmed(true);
-    } else {
-      setIsLanguageConfirmed(true);
+    setGlobalLanguage('en');
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem('language', 'en');
     }
+    setIsLanguageConfirmed(true);
     const welcomeShown = typeof window !== 'undefined' && window.localStorage.getItem('welcomeInfoShown') === 'true';
     setIsWelcomeInfoShown(welcomeShown);
     setIsLanguageReady(true);
-  }, [pathname, setGlobalLanguage, globalLanguage]);
+  }, [setGlobalLanguage, globalLanguage]);
 
-  // Инициализация только на странице чата: health-запросы и определение языка
   useEffect(() => {
-    if (pathname !== '/chat') {
-      chatInitDone.current = false;
-      return;
-    }
-    if (chatInitDone.current) return;
-    chatInitDone.current = true;
+    if (pathname !== '/') return;
 
     const sendHealthRequest = (url: string, label: string) => {
       try {
@@ -79,13 +65,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
           method: 'GET',
           signal: controller.signal,
         })
-          .then(response => {
+          .then((response) => {
             clearTimeout(timeoutId);
             if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
             return response.json();
           })
-          .then(data => console.log(`Health check (${label}):`, data))
-          .catch(error => {
+          .then((data) => console.log(`Health check (${label}):`, data))
+          .catch((error) => {
             clearTimeout(timeoutId);
             if (error.name !== 'AbortError') {
               console.warn(`Health check (${label}) недоступен:`, error.message);
@@ -96,48 +82,23 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    try {
-      sendHealthRequest(getHealthUrl(), 'main');
-    } catch (e) {
-      console.warn('Health check (main) пропущен:', e instanceof Error ? e.message : 'Неизвестная ошибка');
-    }
-
-    const carRentalHealthUrl = getCarRentalHealthUrl();
-    if (carRentalHealthUrl) sendHealthRequest(carRentalHealthUrl, 'car-rental');
-
     const velvetSpaHealthUrls = getVelvetSpaHealthUrls();
-    velvetSpaHealthUrls.forEach((url, index) => {
-      sendHealthRequest(url, index === 0 ? 'velvet-spa-ru' : 'velvet-spa-en');
+    velvetSpaHealthUrls.forEach((url) => {
+      sendHealthRequest(url, 'velvet-spa');
     });
+  }, [pathname]);
 
-    const saved = window.localStorage.getItem('language');
-    let welcomeInfoShown = window.localStorage.getItem('welcomeInfoShown') === 'true';
-
-    if ((saved === 'ru' || saved === 'en') && !welcomeInfoShown) {
-      welcomeInfoShown = true;
-      window.localStorage.setItem('welcomeInfoShown', 'true');
-    }
-
-    if (saved === 'ru' || saved === 'en') {
-      setLanguageState(saved);
-      setGlobalLanguage(saved);
+  const setLanguage = useCallback(
+    (nextLanguage: Language) => {
+      setLanguageState(nextLanguage);
+      setGlobalLanguage(nextLanguage);
       setIsLanguageConfirmed(true);
-    } else {
-      // Первый заход на чат (в т.ч. с главной): язык не выбран — показываем выбор
-      setIsLanguageConfirmed(false);
-    }
-    setIsWelcomeInfoShown(welcomeInfoShown);
-    setIsLanguageReady(true);
-  }, [pathname, setGlobalLanguage]);
-
-  const setLanguage = useCallback((nextLanguage: Language) => {
-    setLanguageState(nextLanguage);
-    setGlobalLanguage(nextLanguage); // Синхронизируем с GlobalContext
-    setIsLanguageConfirmed(true);
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem('language', nextLanguage);
-    }
-  }, [setGlobalLanguage]);
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem('language', nextLanguage);
+      }
+    },
+    [setGlobalLanguage],
+  );
 
   const setWelcomeInfoShown = useCallback((shown: boolean) => {
     setIsWelcomeInfoShown(shown);
@@ -182,5 +143,3 @@ export function useLanguage() {
   }
   return context;
 }
-
-

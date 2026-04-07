@@ -24,16 +24,13 @@ export function GlobalProvider({ children }: { children: ReactNode }) {
   // sessionId: генерируется один раз при монтировании, НЕ сохраняется в localStorage
   const [sessionId, setSessionId] = useState<string | null>(null);
   
-  // language: читается из localStorage, сохраняется туда же
-  const [language, setLanguageState] = useState<Language>('ru');
+  // Сайт Velvet SPA — интерфейс на английском (словарь ru/en сохранён, локаль фиксируем в en).
+  const [language, setLanguageState] = useState<Language>('en');
 
   useEffect(() => {
-    // Восстанавливаем язык из localStorage
     if (typeof window !== 'undefined') {
-      const saved = window.localStorage.getItem('language');
-      if (saved === 'ru' || saved === 'en') {
-        setLanguageState(saved);
-      }
+      window.localStorage.setItem('language', 'en');
+      setLanguageState('en');
     }
 
     // Генерируем sessionId один раз при монтировании

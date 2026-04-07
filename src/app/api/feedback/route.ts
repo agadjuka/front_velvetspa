@@ -1,16 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server';
 import type { FeedbackPayload } from '@/lib/feedbackApi';
 
-const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/chat$/, '/feedback')
-  ?? process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') + '/feedback';
+function resolveFeedbackBackendUrl(): string | undefined {
+  const primary = process.env.NEXT_PUBLIC_API_URL;
+  if (!primary) {
+    return undefined;
+  }
+  if (primary.endsWith('/chat')) {
+    return primary.replace(/\/chat$/, '/feedback');
+  }
+  return `${primary.replace(/\/$/, '')}/feedback`;
+}
+
+const BACKEND_URL = resolveFeedbackBackendUrl();
 
 const MAX_ATTEMPTS = 3;
-// Задержки между повторами: 5 с, 15 с
 const RETRY_DELAYS_MS = [5_000, 15_000];
-// Таймаут на один запрос к контейнеру
 const REQUEST_TIMEOUT_MS = 50_000;
 
 async function tryForward(payload: FeedbackPayload): Promise<boolean> {
+  if (!BACKEND_URL) {
+    return false;
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
@@ -50,7 +61,5 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // Все попытки исчерпаны — сообщаем браузеру об ошибке,
-  // чтобы localStorage-очередь осталась и была отправлена при следующем визите.
   return NextResponse.json({ ok: false, error: 'backend_unavailable' }, { status: 503 });
 }
